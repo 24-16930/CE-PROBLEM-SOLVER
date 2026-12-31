@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problem 2: Total Hydrostatic Force</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#eef4f8; --card:#fff; --line:#d3e0ea; --text:#0c2238; --muted:#4f6a82; --deep:#062a4a; --aqua:#46d9f5; --link:#066a8c; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#06101c; --card:#0d1b2c; --line:#21374f; --text:#e8f3fc; --muted:#93abc2; --link:#63dcf5; color-scheme:dark; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 "Space Grotesk", system-ui, sans-serif; }
+.wrap { max-width:1100px; margin:auto; padding:0 20px; }
+
+header { background:linear-gradient(#0a4a73, var(--deep)); color:#fff; padding-top:28px; position:relative; }
+header .course { margin:0; color:#a9dff0; }
+h1 { font-size:clamp(3rem, 11vw, 6.5rem); line-height:1; margin:20px 0 4px; letter-spacing:-.03em; }
+.topic { font-size:clamp(1.2rem, 3vw, 1.7rem); color:var(--aqua); margin:0 0 20px; font-weight:500; }
+.question { font-size:clamp(1.05rem, 2vw, 1.25rem); max-width:62ch; margin:0; }
+dl { display:flex; flex-wrap:wrap; gap:12px 40px; margin:24px 0 0; }
+dt { color:#a9dff0; font-size:.9rem; }
+dd { margin:0; font-size:1.3rem; font-weight:700; }
+.wave { display:block; width:100%; height:48px; margin-top:20px; fill:var(--bg); }
+
+main { display:grid; gap:20px; padding-top:12px; padding-bottom:32px; }
+.sim { display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:20px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+.stage { background:#071526; border-radius:14px; padding:8px; align-self:start; }
+canvas { display:block; width:100%; height:auto; touch-action:pan-y; }
+label { display:flex; justify-content:space-between; gap:8px; color:var(--muted); margin-top:8px; }
+output { color:var(--text); font-weight:700; }
+input[type=range] { width:100%; height:32px; accent-color:#0a95bd; }
+button { width:100%; margin-top:10px; padding:11px; border-radius:8px; font:inherit; font-weight:700; cursor:pointer; color:var(--text); background:transparent; border:1px solid var(--line); }
+button:hover { border-color:var(--link); }
+.primary { background:var(--aqua); border-color:var(--aqua); color:#04223a; }
+:focus-visible { outline:3px solid var(--link); outline-offset:2px; }
+.row { display:flex; gap:10px; }
+#answer { margin-top:16px; display:grid; gap:12px; }
+#answer[hidden], #solution[hidden] { display:none; }
+#answer div { border-top:2px solid var(--link); padding-top:6px; }
+#answer b { display:block; font-size:1.7rem; color:var(--link); }
+.steps { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:24px; overflow-x:auto; }
+h2 { font-size:1.1rem; margin:0 0 8px; color:var(--link); }
+dialog { max-width:min(440px,90vw); background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:14px; }
+@media (max-width:760px) { .sim { grid-template-columns:1fr; } }
+
+/* highlights */
+aside.card { background:#0a3558; border-color:#1d5f8c; color:#fff; --text:#fff; --muted:#cdeaf7; --link:#ffd166; }
+label { align-items:center; font-weight:700; margin-top:12px; }
+output { background:#ffd166; color:#1d1600; padding:2px 10px; border-radius:6px; font-size:1.05rem; }
+input[type=range] { accent-color:#ffd166; }
+#answer div { border:0; border-radius:8px; padding:8px 12px; background:#ffd166; color:#1d1600; font-weight:700; }
+#answer b { color:#1d1600; }
+.steps > div { border:1px solid var(--line); border-top:5px solid var(--link); border-radius:10px; padding:16px; }
+h2 { font-size:1.2rem; }
+.v { color:var(--link); font-weight:700; }
+.steps strong { display:inline-block; background:#ffd166; color:#1d1600; padding:6px 14px; border-radius:8px; font-size:1.35rem; }
+#solution { background:#0a3558; border-color:#1d5f8c; color:#fff; --link:#7fe3f7; --line:#2b6f9c; }
+#bg { position:fixed; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+#diagCard[hidden] { display:none; }
+.steps h3 { grid-column:1/-1; margin:0; font-size:1.4rem; color:#ffd166; }
+.steps strong .v { color:inherit; }
+</style>
+<style>
+:root{--bg:#f0f9ff;--card:#fff;--line:#bae6fd;--text:#0c3a5b;--muted:#3f6480;--deep:#bae6fd;--aqua:#7dd3fc;--link:#075985;color-scheme:light}
+header{background:linear-gradient(#bae6fd,#e0f2fe);color:#0c3a5b}
+header .course,dt{color:#1e4e6e}.topic{color:#075985}
+.stage{background:#e0f2fe}
+aside.card,#solution{background:#e0f2fe;border-color:#7dd3fc;color:#0c3a5b;--text:#0c3a5b;--muted:#1e4e6e;--link:#075985;--line:#7dd3fc}
+.steps>div{background:#fff}
+code{background:#e0f2fe!important;color:#0c3a5b!important}
+</style>
+</head>
+<body><a href="index.html" style="display:inline-block;margin:12px;padding:10px 16px;background:#1f2937;color:#fff;border:1px solid #ffd166;border-radius:8px;font:600 15px system-ui,sans-serif;text-decoration:none">&larr; Back to CE MASTERHUB</a>
+<canvas id="bg" aria-hidden="true"></canvas>
+<header><div class="wrap">
+  <p class="course">Fluid Mechanics &amp; Hydraulics </p>
+  <h1>Problem 2</h1>
+  <p class="topic">Total Hydrostatic Force on Surfaces</p>
+  <p class="question">A closed vertical cylindrical tank, 2 m in diameter and 8 m deep, holds 6 m of oil (sp. gr. 0.8) with air above at 0.8 kg/cm². Find the total normal force on the wall, in kg, and its location from the bottom.</p>
+</div><svg class="wave" viewBox="0 0 1200 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 Q150 0 300 24 T600 24 T900 24 T1200 24 V49 H0Z"/></svg></header>
+<main class="wrap">
+  <div class="sim">
+    <div class="stage"><canvas id="tank" width="440" height="520" style="max-width:520px;margin:auto" role="img" aria-label="Cylindrical tank with air and oil"></canvas></div>
+    <aside class="card">
+      <label for="D">Diameter <output id="DOut"></output></label>
+      <input type="range" id="D" min="2" max="10" step="0.1" value="2">
+      <label for="P">Air pressure <output id="POut"></output></label>
+      <input type="range" id="P" min="0.5" max="2" step="0.1" value="0.8">
+      <label for="h">Oil height <output id="hOut"></output></label>
+      <input type="range" id="h" min="5" max="15" step="0.1" value="6">
+      <label for="ha">Air height <output id="haOut"></output></label>
+      <input type="range" id="ha" min="2" max="5" step="0.1" value="2">
+      <label>Total height <output id="HOut"></output></label>
+      <button class="primary" id="ansBtn">Show answer</button>
+      <button id="solBtn">Show solution</button>
+      <button id="reset">Reset</button>
+      <div id="answer" aria-live="polite" hidden>
+        <div>Total normal force, F<b id="fOut"></b></div>
+        <div>Location from bottom, y<b id="yOut"></b></div>
+      </div>
+    </aside>
+  </div>
+  <div class="stage" id="diagCard" hidden><canvas id="diag" width="420" height="520" style="max-width:560px;margin:auto" role="img" aria-label="Pressure diagram"></canvas></div>
+  <section class="card" id="solution" hidden></section>
+</main>
+<script>
+const $ = id => document.getElementById(id), tankCtx = $('tank').getContext('2d'), diagCtx = $('diag').getContext('2d');
+let ctx = tankCtx;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let slosh = 0;
+function solve() {
+  const D = +$('D').value, P = +$('P').value, h = +$('h').value, ha = +$('ha').value, H = h + ha;
+  const pa = P * 10000, C = Math.PI * D;
+  const F1 = pa * C * ha, y1 = h + ha / 2;
+  const pcg = 800 * h / 2 + pa, F2 = pcg * C * h;
+  const hbar = pcg / 800, e = h * h / (12 * hbar), y2 = h / 2 - e;
+  const F = F1 + F2, y = (F1 * y1 + F2 * y2) / F;
+  return { D, P, h, ha, H, pa, F1, y1, pcg, F2, hbar, e, y2, F, y };
+}
+const num = (v, d = 0) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pi = v => num(v / Math.PI) + 'π';
+const val = t => `<span class="v">${t}</span>`;
+
+function update() {
+  const s = solve();
+  $('DOut').textContent = s.D.toFixed(1) + ' m';
+  $('POut').textContent = s.P.toFixed(1) + ' kg/cm²';
+  $('hOut').textContent = s.h.toFixed(1) + ' m';
+  $('haOut').textContent = s.ha.toFixed(1) + ' m';
+  $('HOut').textContent = s.H.toFixed(1) + ' m';
+  $('fOut').textContent = pi(s.F) + ' kg';
+  $('yOut').textContent = s.y.toFixed(2) + ' m';
+  const D = val(s.D.toFixed(1)), h = val(s.h.toFixed(1)), pa = val(num(s.pa));
+  $('solution').innerHTML = `<div class="steps">
+  <div><h2>Force from air, F₁</h2>
+    <p>F₁ = p<sub>air</sub>A = ${pa}(π × ${D} × ${val(s.ha.toFixed(1))})</p>
+    <p>y₁ = ${h} + ${val(s.ha.toFixed(1))}/2 = ${val(s.y1.toFixed(2))} m</p>
+    <p><strong>F₁ = ${pi(s.F1)} kg</strong></p></div>
+  <div><h2>Force on wetted wall, F₂</h2>
+    <p>p<sub>cg</sub> = 800(${h}/2) + ${pa} = ${val(num(s.pcg))} kg/m²</p>
+    <p>F₂ = p<sub>cg</sub>(π × ${D} × ${h})</p>
+    <p><strong>F₂ = ${pi(s.F2)} kg</strong></p></div>
+  <div><h2>Location of F₂</h2>
+    <p>ȳ = p<sub>cg</sub>/800 = ${val(s.hbar.toFixed(3))} m</p>
+    <p>e = ${h}²/(12ȳ) = ${val(s.e.toFixed(5))} m</p>
+    <p><strong>y₂ = ${h}/2 − e = ${s.y2.toFixed(2)} m</strong></p></div>
+  <div><h2>Total force and location</h2>
+    <p>F = F₁ + F₂</p><p>Fy = F₁y₁ + F₂y₂</p>
+    <p><strong>F = ${pi(s.F)} kg</strong></p>
+    <p><strong>y = ${s.y.toFixed(2)} m</strong></p></div>
+  <h3>Using the pressure diagram</h3>
+  <div><h2>Pressure diagram: P₁</h2>
+    <p>Length = π(${D})</p><p>P₁ = ${pa}(${val(s.H.toFixed(1))})(π × ${D})</p>
+    <p><strong>P₁ = ${pi(s.pa * s.H * Math.PI * s.D)} kg</strong></p></div>
+  <div><h2>Pressure diagram: P₂</h2>
+    <p>P₂ = ½(800 × ${h})(${h})(π × ${D})</p>
+    <p><strong>P₂ = ${pi(400 * s.h * s.h * Math.PI * s.D)} kg</strong></p></div>
+  <div><h2>Pressure diagram: P and y</h2>
+    <p>P = P₁ + P₂</p>
+    <p>Py = P₁(${val((s.H / 2).toFixed(2))}) + P₂(${val((s.h / 3).toFixed(2))})</p>
+    <p><strong>P = ${pi(s.F)} kg</strong></p>
+    <p><strong>y = ${s.y.toFixed(2)} m</strong></p></div>
+  </div>`;
+}
+
+function poly(pts, fill, stroke = '#8fc7e8') {
+  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
+}
+function text(t, x, y, color = '#0c3a5b', size = 18) { ctx.fillStyle = color; ctx.font = `700 ${size}px system-ui`; ctx.textAlign = 'center'; ctx.fillText(t, x, y); }
+function arrow(x1, x2, y, label) {
+  poly([[x1, y], [x2, y]], null, '#92400e');
+  poly([[x2, y], [x2 - 10, y - 5], [x2 - 10, y + 5]], '#92400e', '#92400e');
+  text(label, x1 - 14, y + 5, '#92400e');
+}
+function dim(x, y, edge, label) {
+  const f = 470;
+  poly([[x - 8, y], [edge, y]], null, '#5d83a3');
+  poly([[x - 8, f], [edge, f]], null, '#5d83a3');
+  poly([[x, y], [x, f]], null, '#0369a1');
+  poly([[x - 5, y + 9], [x, y], [x + 5, y + 9]], '#0369a1', '#0369a1');
+  poly([[x - 5, f - 9], [x, f], [x + 5, f - 9]], '#0369a1', '#0369a1');
+  text(label, x, y - 6, '#0c3a5b', 15);
+}
+// match the canvas pixels to the screen so lines and text stay sharp
+function sharp(c, w, h) {
+  const px = Math.round(c.clientWidth * (window.devicePixelRatio || 1));
+  if (px && c.width !== px) { c.width = px; c.height = Math.round(px * h / w); }
+  return c.width / w;
+}
+let fill = calm ? 1 : 0, reveal = 0;
+function draw(ms) {
+  const s = solve(), t = calm ? 0 : ms / 400, floor = 470;
+  const k = 400 / 20, top = floor - s.H * k, oil = floor - s.h * k;
+  const w = 70 + s.D * 16, x = 220 - w / 2, mid = 220;
+  ctx = tankCtx; let z = sharp(ctx.canvas, 440, 520); ctx.setTransform(z, 0, 0, z, 0, 0); ctx.clearRect(0, 0, 440, 520);
+  fill += (1 - fill) * .03;
+  // open path for the walls, so only the ellipse forms the top
+  ctx.fillStyle = `rgba(139,108,255,${s.P / 5})`; ctx.fillRect(x, top, w, floor - top);
+  ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, floor); ctx.lineTo(x + w, floor); ctx.lineTo(x + w, top);
+  ctx.strokeStyle = '#8fc7e8'; ctx.lineWidth = 2; ctx.stroke();
+  const wave = [];
+  for (let i = 0; i <= 30; i++) wave.push([x + w * i / 30, floor - s.h * k * fill + (calm ? 0 : Math.sin(i / 3 + t) * (2.5 + slosh))]);
+  poly([...wave, [x + w, floor], [x, floor]], '#b7791fcc', '#92400e');
+  slosh *= .96;
+  if (!calm) for (let i = 0; i < 12; i++) {
+    const rise = (ms / 25 + i * 53) % Math.max(20, s.h * k * fill - 12);
+    ctx.beginPath(); ctx.arc(x + 12 + (i * 37) % (w - 24) + Math.sin(t + i) * 3, floor - 6 - rise, 2 + i % 3, 0, 7);
+    ctx.strokeStyle = '#ffe9b0aa'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.ellipse(mid, top, w / 2, 12, 0, 0, 7); ctx.fillStyle = `rgba(139,108,255,${s.P / 5})`; ctx.fill(); ctx.stroke();
+  text(`⌀ ${s.D.toFixed(1)} m`, mid, top - 22);
+  text(`Air ${s.P.toFixed(1)} kg/cm²`, mid, (top + oil) / 2 + 5);
+  text(`Oil, s = 0.8`, mid, (oil + floor) / 2);
+  dim(35, top, x, `${s.H.toFixed(1)} m`);
+  dim(75, oil, x, `${s.h.toFixed(1)} m`);
+
+  // pressure diagram on its own card: air pressure plus triangular oil pressure
+  ctx = diagCtx; z = sharp(ctx.canvas, 420, 520);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.setTransform(z, 0, 0, z, -340 * z, 0);
+  reveal = $('diagCard').hidden ? 0 : calm ? 1 : Math.min(1, reveal + .015);
+  ctx.save(); ctx.beginPath(); ctx.rect(340, floor + 60 - 530 * reveal, 420, 530 * reveal); ctx.clip();
+  const right = 725, a = 40 + s.pa * .003, o = 800 * s.h * .008, face = right - a;
+  poly([[face, top], [right, top], [right, floor], [face, floor]], '#8b6cff55');
+  poly([[face, oil], [face, floor], [face - o, floor]], '#46d9f555');
+  text(num(s.pa), face + a / 2, top - 8);
+  text(`${num(800 * s.h)}`, face - o / 2, floor + 22);
+  text(num(s.pa), face + a / 2, floor + 22);
+  const at = v => floor - v * k;
+  // small arrows flow toward the wall; longer arrows mean more pressure
+  for (let i = 1; i < 12; i++) {
+    const y = top + (floor - top) * i / 12, len = a + Math.max(0, (y - oil) / (floor - oil)) * o;
+    const tip = right - len + (calm ? len : (ms / 18 + i * 9) % len);
+    poly([[right - len, y], [tip, y]], null, '#ffffff66');
+    poly([[tip, y], [tip - 7, y - 4], [tip - 7, y + 4]], '#ffffffaa', '#ffffffaa');
+  }
+  dim(375, top, face, s.H.toFixed(1));
+  dim(408, oil, face, s.h.toFixed(1));
+  dim(441, at(s.H / 2), face - 30, (s.H / 2).toFixed(2));
+  dim(507, at(s.h / 3), face - 30, (s.h / 3).toFixed(2));
+  arrow(face - 30, right, at(s.H / 2), 'P₁');
+  arrow(face - 30, right, at(s.h / 3), 'P₂');
+    dim(474, at(s.y), face - 30, s.y.toFixed(2));
+    ctx.setLineDash([10, 5]); arrow(face - 30, right, at(s.y), 'P'); ctx.setLineDash([]);
+  text(`Pressure diagram, length π(${s.D.toFixed(1)}) = ${(Math.PI * s.D).toFixed(2)} m`, 560, 26);
+  text(`P = ${pi(s.F)} kg at y = ${s.y.toFixed(2)} m`, 560, floor + 44, '#92400e');
+  ctx.restore();
+  requestAnimationFrame(draw);
+}
+function toggle(btn, panel, name, open = $(panel).hidden) {
+  $(panel).hidden = !open; $(btn).textContent = `${open ? 'Hide' : 'Show'} ${name}`;
+}
+$('ansBtn').onclick = () => toggle('ansBtn', 'answer', 'answer');
+$('solBtn').onclick = () => { toggle('solBtn', 'solution', 'solution'); $('diagCard').hidden = $('solution').hidden; };
+['D', 'P', 'h', 'ha'].forEach(id => $(id).oninput = () => { slosh = 7; update(); });
+$('reset').onclick = () => {
+  fill = calm ? 1 : 0;
+  $('D').value = 2; $('P').value = .8; $('h').value = 6; $('ha').value = 2;
+  toggle('ansBtn', 'answer', 'answer', false); toggle('solBtn', 'solution', 'solution', false); $('diagCard').hidden = true; update();
+};
+update(); requestAnimationFrame(draw);
+</script>
+<script>
+(() => {
+  const c = document.getElementById('bg'), x = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h, rings = [];
+  const bubbles = Array.from({ length: 38 }, () => ({ x: Math.random(), y: Math.random(), r: 3 + Math.random() * 7, v: .0005 + Math.random() * .001 }));
+  function size() { w = c.width = innerWidth; h = c.height = innerHeight; if (still) frame(0); }
+  function circle(cx, cy, r, a) {
+    x.beginPath(); x.arc(cx, cy, r, 0, 7);
+    x.strokeStyle = `rgba(14,138,180,${a})`; x.lineWidth = 1.5; x.stroke();
+  }
+  function frame(ms) {
+    x.clearRect(0, 0, w, h);
+    [[90, .10, 1400], [60, .14, -1000]].forEach(([top, a, speed]) => {
+      x.beginPath(); x.moveTo(0, h);
+      for (let i = 0; i <= w + 20; i += 20) x.lineTo(i, h - top + Math.sin(i / 110 + ms / speed) * 14);
+      x.lineTo(w, h); x.fillStyle = `rgba(20,160,205,${a})`; x.fill();
+    });
+    for (const b of bubbles) {
+      if (!still) b.y -= b.v;
+      if (b.y < -.05) { b.y = 1.05; b.x = Math.random(); }
+      const r = b.r * (1.6 - b.y); // less pressure near the top, so bubbles grow
+      const bx = b.x * w + Math.sin(ms / 900 + b.r) * 8;
+      circle(bx, b.y * h, r, .4);
+      circle(bx - r * .3, b.y * h - r * .3, r * .18, .5);
+    }
+    rings = rings.filter(g => g.a > 0);
+    for (const g of rings) { circle(g.x, g.y, g.r, g.a); g.r += 2; g.a -= .012; }
+    if (!still) requestAnimationFrame(frame);
+  }
+  addEventListener('resize', size);
+  addEventListener('pointerdown', e => { if (!still) rings.push({ x: e.clientX, y: e.clientY, r: 4, a: .7 }); });
+  size();
+  if (!still) requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
